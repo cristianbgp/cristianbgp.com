@@ -1,0 +1,100 @@
+---
+title: "openruc.pe: una API pública para consultar el padrón de SUNAT"
+description: "Consultas de RUC con el padrón público de SUNAT y SQLite."
+date: "2026-11-30T12:00:00.000Z"
+published: true
+tags: ["openruc.pe", "api", "sqlite", "open source"]
+lang: "es"
+translationOf: "openruc-pe"
+---
+
+import FaviconLink from "@/components/FaviconLink";
+
+Ya estaba trabajando en un proyecto con el padrón público de SUNAT cuando surgió una necesidad relacionada en el trabajo: consultar el estado de RUC que empiezan tanto con `20` como con `10`.
+
+El equipo había encontrado <FaviconLink href="https://openruc.com" external>openruc.com</FaviconLink>, pero en ese momento no permitía las consultas de RUC `10` que necesitábamos. Tampoco encontré código público para revisar cómo funcionaba. Eso le dio una dirección más concreta al proyecto que ya tenía, y lo convertí en <FaviconLink href="https://openruc.pe" external>openruc.pe</FaviconLink>.
+
+Es una API independiente y de código abierto para consultar un RUC en el padrón que publica SUNAT. Puedes usar el endpoint público, revisar el código o desplegar tu propia versión.
+
+## De un archivo público a un registro
+
+El RUC es el identificador de 11 dígitos de los contribuyentes en Perú. SUNAT publica un <FaviconLink href="https://www.sunat.gob.pe/descargaPRR/mrc137_padron_reducido.html" external>padrón reducido</FaviconLink> con nombres o razones sociales, estados, condiciones del domicilio fiscal y datos de dirección cuando están disponibles.
+
+Ese archivo ya contiene los datos. Lo que quería era poder obtener un registro sin que cada aplicación tuviera que descargar y procesar el archivo completo.
+
+El archivo del 30 de noviembre de 2026 pesaba unos 396 MB comprimido. La importación produjo 18,559,115 registros. Esas cifras van a cambiar, pero sirven para hacerse una idea de la diferencia entre procesar la fuente y responder una consulta.
+
+```text
+ZIP del padrón de SUNAT
+        ↓
+Descargar, procesar y validar
+        ↓
+Copia de los datos en SQLite
+        ↓
+Desplegar junto con la API
+```
+
+El importador lee línea por línea el texto en Windows-1252, cuyos campos están separados por `|`, normaliza los valores y los guarda en SQLite. Lleva un registro de las filas descartadas y duplicadas, y comprueba la integridad de la base de datos y la cantidad de registros antes de reemplazar el archivo de destino.
+
+Ese trabajo ocurre durante el build. Una vez desplegada, la API abre la base de datos en modo de solo lectura y usa una consulta preparada para buscar el RUC por su clave primaria.
+
+```text
+GET /v1/ruc/20100047218
+        ↓
+Validar formato y dígito verificador
+        ↓
+Buscar el registro en SQLite
+        ↓
+Devolver JSON
+```
+
+Una consulta no envía una petición a SUNAT. Lee la copia desplegada, así que recibir más tráfico en la API no genera más tráfico hacia la fuente.
+
+## Cómo probarlo
+
+El endpoint público no requiere una API key:
+
+```sh
+curl https://api.openruc.pe/v1/ruc/20100047218
+```
+
+Por ejemplo, la copia del 30 de noviembre de 2026 devolvía:
+
+```json
+{
+  "ruc": "20100047218",
+  "razon_social": "BANCO DE CREDITO DEL PERU",
+  "estado": "ACTIVO",
+  "condicion": "HABIDO",
+  "direccion": "JR. CENTENARIO 156 LADERAS DE MELGAREJO",
+  "ubigeo": "150114",
+  "source": "SUNAT",
+  "as_of": "2026-11-30"
+}
+```
+
+Los RUC `10` y `20` usan el mismo endpoint. Los campos de dirección pueden ser `null` cuando la fuente no proporciona un valor utilizable. Un RUC inválido devuelve `400`; uno válido que no aparece en la copia disponible devuelve `404`.
+
+El campo `as_of` viene de la fecha de última modificación del archivo de origen. También puede ser `null` si esa información no está disponible. Los datos corresponden a una publicación del padrón, así que no necesariamente reflejan un cambio hecho en SUNAT hace unos momentos.
+
+La <FaviconLink href="https://openruc.pe" external>web</FaviconLink> es una pequeña demo con apariencia de terminal que consulta esta misma API. Puedes ingresar un RUC, ver el estado HTTP y la respuesta JSON, y copiar el comando correspondiente. La documentación completa de los endpoints está en <FaviconLink href="https://api.openruc.pe/docs" external>Swagger</FaviconLink>.
+
+## Cómo está hecho y cómo se actualiza
+
+La API usa <FaviconLink href="https://hono.dev" external>Hono</FaviconLink>, <FaviconLink href="https://www.typescriptlang.org" external>TypeScript</FaviconLink> y <FaviconLink href="https://bun.sh" external>Bun</FaviconLink>, incluido su soporte integrado para SQLite. El frontend es una aplicación estática de <FaviconLink href="https://react.dev" external>React</FaviconLink> construida con <FaviconLink href="https://vite.dev" external>Vite</FaviconLink>. Ambos están en el mismo repositorio.
+
+Primero intenté generar la base de datos en GitHub Actions y subirla junto con el código a Railway. La subida era demasiado grande y falló con un HTTP `413`.
+
+Ahora Railway descarga e importa el padrón durante el build de Docker. La imagen resultante contiene el archivo SQLite, así que la API no necesita un servicio de base de datos separado ni un volumen persistente. Cloudflare Pages sirve la web por su cuenta.
+
+Un workflow programado de GitHub Actions revisa a diario si cambiaron los metadatos de la fuente. Si cambiaron, inicia un nuevo build. Si la firma de la fuente y la versión del importador siguen coincidiendo, omite la descarga y el despliegue. Puedes consultar la información de la copia desplegada en <FaviconLink href="https://api.openruc.pe/v1/meta" external>/v1/meta</FaviconLink>, incluida su fecha, cantidad de registros y estadísticas de importación.
+
+Me gusta que la parte costosa quede en la importación. Para responder una petición solo hace falta validar un identificador y leer una fila indexada.
+
+## Desplegar tu propia versión
+
+El código está disponible bajo la licencia MIT en <FaviconLink href="https://github.com/cristianbgp/openruc.pe" external>GitHub</FaviconLink>. El repositorio incluye un pequeño conjunto de datos de prueba para desarrollar en local sin descargar todo el padrón.
+
+Puedes usar la API pública si te sirve, o desplegar tu propia versión si prefieres gestionar su disponibilidad y sus actualizaciones. La instancia pública tiene límites de peticiones y sus datos dependen de la última copia desplegada.
+
+Si encuentras algún problema o quieres mejorarlo, los issues y pull requests son bienvenidos.

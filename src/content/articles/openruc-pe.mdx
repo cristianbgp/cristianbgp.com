@@ -1,0 +1,99 @@
+---
+title: "openruc.pe: a public API for Peru's taxpayer registry"
+description: "Looking up RUC records with SUNAT's public registry and SQLite."
+date: "2026-11-30T12:00:00.000Z"
+published: true
+tags: ["openruc.pe", "api", "sqlite", "open source"]
+lang: "en"
+---
+
+import FaviconLink from "@/components/FaviconLink";
+
+I was already working on a project using SUNAT's public taxpayer registry when a related need came up at work: checking the status of RUC numbers starting with both `20` and `10`.
+
+The team had found <FaviconLink href="https://openruc.com" external>openruc.com</FaviconLink>, but it didn't support the RUC `10` lookups we needed at the time. I also couldn't find public source code to see how it worked. That gave my existing project a more concrete direction, and I turned it into <FaviconLink href="https://openruc.pe" external>openruc.pe</FaviconLink>.
+
+It's an independent, open-source API for looking up a RUC in SUNAT's published registry. You can use the public endpoint, inspect the code, or deploy your own copy.
+
+## From a public file to one record
+
+A RUC is Peru's 11-digit taxpayer identifier. SUNAT publishes a <FaviconLink href="https://www.sunat.gob.pe/descargaPRR/mrc137_padron_reducido.html" external>reduced taxpayer registry</FaviconLink> with names, registration statuses, fiscal domicile conditions, and address details where available.
+
+That download already contains the data. What I wanted was a way to retrieve one record without making every application download and process the whole file.
+
+The November 30, 2026 archive was about 396 MB compressed. Importing it produced 18,559,115 records. Those numbers will change, but they give an idea of the difference between processing the source and answering a single lookup.
+
+```text
+SUNAT registry ZIP
+        ↓
+Download, parse and validate
+        ↓
+SQLite snapshot
+        ↓
+Deploy with the API
+```
+
+The importer reads the pipe-delimited, Windows-1252 text line by line, normalizes the values, and writes them into SQLite. It tracks discarded and duplicate rows, then checks the database's integrity and record count before replacing the target file.
+
+That work happens during the build. Once deployed, the API opens the database read-only and uses a prepared statement to find the RUC by its primary key.
+
+```text
+GET /v1/ruc/20100047218
+        ↓
+Validate RUC format and check digit
+        ↓
+Find the record in SQLite
+        ↓
+Return JSON
+```
+
+A lookup doesn't send a request to SUNAT. It reads the deployed snapshot, so more API traffic doesn't mean more traffic to the source.
+
+## Trying it
+
+The public endpoint doesn't require an API key:
+
+```sh
+curl https://api.openruc.pe/v1/ruc/20100047218
+```
+
+For example, the November 30, 2026 snapshot returned:
+
+```json
+{
+  "ruc": "20100047218",
+  "razon_social": "BANCO DE CREDITO DEL PERU",
+  "estado": "ACTIVO",
+  "condicion": "HABIDO",
+  "direccion": "JR. CENTENARIO 156 LADERAS DE MELGAREJO",
+  "ubigeo": "150114",
+  "source": "SUNAT",
+  "as_of": "2026-11-30"
+}
+```
+
+Both RUC `10` and RUC `20` records use the same endpoint. Address fields can be `null` when the source doesn't provide a usable value. An invalid RUC returns `400`; a valid RUC missing from the snapshot returns `404`.
+
+The `as_of` field comes from the source archive's last-modified date. It can also be `null` if that information isn't available. This is a snapshot of published data, so it won't necessarily reflect a change made at SUNAT moments ago.
+
+The <FaviconLink href="https://openruc.pe" external>website</FaviconLink> is a small terminal-style demo that calls this same API. You can enter a RUC, see the HTTP status and JSON response, and copy the corresponding command. The full endpoint documentation is available in <FaviconLink href="https://api.openruc.pe/docs" external>Swagger</FaviconLink>.
+
+## Building and updating it
+
+The API uses <FaviconLink href="https://hono.dev" external>Hono</FaviconLink>, <FaviconLink href="https://www.typescriptlang.org" external>TypeScript</FaviconLink>, and <FaviconLink href="https://bun.sh" external>Bun</FaviconLink>, including its built-in SQLite support. The frontend is a static <FaviconLink href="https://react.dev" external>React</FaviconLink> app built with <FaviconLink href="https://vite.dev" external>Vite</FaviconLink>. Both live in the same repository.
+
+I first tried generating the database in GitHub Actions and uploading it with the source to Railway. The upload was too large and failed with HTTP `413`.
+
+Now Railway downloads and imports the registry during the Docker build. The finished image contains the SQLite file, so the API doesn't need a separate database service or persistent volume. Cloudflare Pages serves the website independently.
+
+A scheduled GitHub Actions workflow checks daily whether the source metadata has changed. If it has, it triggers a fresh build. If the source signature and importer version still match, it skips the download and deployment. You can inspect the deployed snapshot through <FaviconLink href="https://api.openruc.pe/v1/meta" external>/v1/meta</FaviconLink>, including its date, record count, and import statistics.
+
+I like that the expensive part stays in the import. Serving a request only needs to validate an identifier and read one indexed row.
+
+## Run your own
+
+The code is available under the MIT license on <FaviconLink href="https://github.com/cristianbgp/openruc.pe" external>GitHub</FaviconLink>. The repository includes a small fixture for local development, so you can work on it without downloading the full registry.
+
+You can use the public API if it fits your needs, or deploy your own version if you want to manage its availability and updates yourself. The public instance has rate limits, and its data is only as recent as the deployed snapshot.
+
+If you find a problem or want to improve it, issues and pull requests are welcome.
