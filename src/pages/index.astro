@@ -15,7 +15,7 @@ const [articleEntries, toolEntries] = await Promise.all([
 
 const announcements = [
   ...getPublishedArticles(articleEntries)
-    .filter(({ data }) => !data.archived)
+    .filter(({ data }) => !data.archived && !data.translationOf)
     .map(({ id, data }) =>
       createContentAnnouncement({
         type: "article",

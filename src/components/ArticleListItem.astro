@@ -4,19 +4,26 @@ import FormattedDate from "@/components/FormattedDate.astro";
 import { Separator } from "@/components/ui/separator";
 import { estimateReadingMinutes } from "@/lib/article-metadata";
 import { cn } from "@/lib/utils";
+import { ARTICLE_LANGUAGE_NAMES } from "@/lib/article-translations";
 
 type Props = {
   post: CollectionEntry<"articles">;
+  versions?: CollectionEntry<"articles">[];
+  original?: CollectionEntry<"articles">;
+  hidden?: boolean;
 };
 
-const { post } = Astro.props;
+const { post, versions = [post], original = post, hidden = false } = Astro.props;
 const readingMinutes = estimateReadingMinutes(post.body ?? "");
 ---
 
 <li
   class="group flex flex-col gap-2"
   data-article-item
-  data-article-group={post.data.archived ? "archive" : "current"}
+  hidden={hidden}
+  data-article-id={post.id}
+  data-translation-group={original.id}
+  data-article-group={original.data.archived ? "archive" : "current"}
   data-language={post.data.lang}
   data-tags={JSON.stringify(post.data.tags)}
 >
@@ -24,16 +31,16 @@ const readingMinutes = estimateReadingMinutes(post.body ?? "");
     href={`/articles/${post.id}/`}
     class="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
   >
-    {(!post.data.published || post.data.archived) && (
+    {(!post.data.published || original.data.archived) && (
       <div class="flex items-center gap-2 text-sm text-neutral-500">
         {!post.data.published && <span>Draft</span>}
-        {post.data.archived && <span>Archived</span>}
+        {original.data.archived && <span>Archived</span>}
       </div>
     )}
     <h3
       class={cn(
         "title text-2xl font-bold",
-        post.data.archived && "line-through",
+        original.data.archived && "line-through",
       )}
     >
       {post.data.title}
@@ -41,7 +48,7 @@ const readingMinutes = estimateReadingMinutes(post.body ?? "");
     <div
       class="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground"
     >
-      <FormattedDate date={post.data.date} locale={post.data.lang} />
+      <FormattedDate date={original.data.date} locale={post.data.lang} />
       <span aria-hidden="true">·</span>
       <span>{readingMinutes} min read</span>
     </div>
@@ -60,6 +67,9 @@ const readingMinutes = estimateReadingMinutes(post.body ?? "");
       )
     }
   </a>
+  {versions.length > 1 && <nav aria-label="Available languages" class="flex gap-3 text-xs text-muted-foreground">
+    {versions.map(version => <a href={`/articles/${version.id}/`} lang={version.data.lang} hreflang={version.data.lang} class="rounded-sm underline-offset-4 hover:underline focus-visible:outline-2">{ARTICLE_LANGUAGE_NAMES[version.data.lang]}{!version.data.published && " (Draft)"}</a>)}
+  </nav>}
   <Separator
     data-article-separator
     className="border-2 rounded-full group-hover:border-neutral-600 transition-colors duration-300 ease-in-out dark:group-hover:border-neutral-400"

@@ -2,23 +2,21 @@
 import { type CollectionEntry, getCollection } from 'astro:content';
 import ArticlePost from '@/layouts/ArticlePost.astro';
 import { render } from 'astro:content';
-import { getVisibleArticles } from '@/lib/articles';
+import { groupTranslations } from '@/lib/article-translations';
 
 export async function getStaticPaths() {
-	const articles = getVisibleArticles(await getCollection('articles'), {
-		includeDrafts: import.meta.env.DEV,
-	});
-	return articles.map((post) => ({
+	const groups = groupTranslations(await getCollection('articles'), import.meta.env.DEV);
+	return groups.flatMap((versions) => versions.map((post) => ({
 		params: { slug: post.id },
-		props: post,
-	}));
+		props: {post, versions},
+	})));
 }
-type Props = CollectionEntry<'articles'>;
+type Props = {post: CollectionEntry<'articles'>; versions: CollectionEntry<'articles'>[]};
 
-const post = Astro.props;
+const {post, versions} = Astro.props;
 const { Content } = await render(post);
 ---
 
-<ArticlePost {...post.data}>
+<ArticlePost {...post.data} versions={versions.map(version => ({lang:version.data.lang, href:`/articles/${version.id}/`, published:version.data.published}))}>
 	<Content />
 </ArticlePost>

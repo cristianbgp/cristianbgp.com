@@ -16,13 +16,13 @@ import {
 import {
   INITIAL_ARTICLE_FILTERS,
   countActiveArticleFilters,
-  matchesArticleFilters,
   parseArticleFilterSearch,
   serializeArticleFilterSearch,
   type ArticleFilters as Filters,
   type ArticleStatus,
 } from "@/lib/articles";
 import { cn } from "@/lib/utils";
+import { selectArticleVariants } from "@/lib/article-translations";
 
 type FilterOption = { label: string; value: string };
 
@@ -168,21 +168,15 @@ export function ArticleFilters({
       ...document.querySelectorAll<HTMLElement>("[data-article-item]"),
     ];
     const noResults = document.querySelector<HTMLElement>("[data-no-results]");
-    let nextVisibleTotal = 0;
-
-    items.forEach((item) => {
-      const matches = matchesArticleFilters(
-        {
-          archived: item.dataset.articleGroup === "archive",
-          lang: item.dataset.language ?? "",
-          tags: JSON.parse(item.dataset.tags ?? "[]") as string[],
-        },
-        filters,
-      );
-
-      item.hidden = !matches;
-      if (matches) nextVisibleTotal += 1;
-    });
+    const visibleIds = new Set(selectArticleVariants(items.map((item) => ({
+      id: item.dataset.articleId!,
+      group: item.dataset.translationGroup!,
+      archived: item.dataset.articleGroup === "archive",
+      lang: item.dataset.language ?? "",
+      tags: JSON.parse(item.dataset.tags ?? "[]") as string[],
+    })), filters));
+    const nextVisibleTotal = visibleIds.size;
+    items.forEach(item => { item.hidden = !visibleIds.has(item.dataset.articleId!); });
 
     if (noResults) noResults.hidden = nextVisibleTotal !== 0;
     setVisibleTotal(nextVisibleTotal);

@@ -288,6 +288,7 @@ export function AppCommand({
                     )}
                   >
                     {article.title}
+                    <span className="ml-2 text-xs font-normal text-muted-foreground">{article.lang === "es" ? "Español" : "English"}</span>
                   </span>
                   <span className="truncate text-xs text-muted-foreground">
                     {article.description}

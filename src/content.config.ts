@@ -12,7 +12,8 @@ const articles = defineCollection({
       heroImage: image().optional(),
       published: z.boolean(),
       tags: z.array(z.string()),
-      lang: z.string(),
+      lang: z.enum(["en", "es"]),
+      translationOf: z.string().min(1).optional(),
       archived: z.boolean().optional(),
     }),
 });

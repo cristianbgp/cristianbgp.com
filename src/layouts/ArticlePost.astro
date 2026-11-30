@@ -10,8 +10,9 @@ import { ArticleShareButton } from "@/components/ArticleShareButton";
 import { ArticleCodeCopyButtons } from "@/components/ArticleCodeCopyButtons";
 import { buildArticleStructuredData } from "@/lib/article-metadata";
 import ogImage from "@/assets/og-image.jpg";
+import { ARTICLE_LANGUAGE_NAMES } from "@/lib/article-translations";
 
-type Props = CollectionEntry<"articles">["data"];
+type Props = CollectionEntry<"articles">["data"] & {versions?: {lang:string; href:string; published:boolean}[]};
 
 const {
   title,
@@ -23,6 +24,7 @@ const {
   tags,
   lang,
   archived,
+  versions = [],
 } = Astro.props;
 
 const articleUrl = new URL(Astro.url.pathname, Astro.site).toString();
@@ -47,6 +49,8 @@ const structuredData = buildArticleStructuredData({
   modifiedTime={updatedDate}
   tags={tags}
   structuredData={structuredData}
+  alternates={versions.filter(version => version.published)}
+  noIndex={!published}
 >
   <div
     data-article-root
@@ -75,6 +79,16 @@ const structuredData = buildArticleStructuredData({
               }
             </div>
             <h1 class="text-4xl font-bold mb-0 text-foreground">{title}</h1>
+            {versions.length > 1 && (
+              <nav aria-label={lang === "es" ? "Idioma del artículo" : "Article language"} class="not-prose mt-4 flex flex-wrap gap-4 text-sm">
+                {versions.map(version => (
+                  <a href={version.href} lang={version.lang} hreflang={version.lang} aria-current={version.lang === lang ? "page" : undefined}
+                    class:list={["rounded-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4", version.lang === lang ? "font-medium text-foreground underline" : "text-muted-foreground"]}>
+                    {ARTICLE_LANGUAGE_NAMES[version.lang]}{!version.published && " (Draft)"}
+                  </a>
+                ))}
+              </nav>
+            )}
             {
               (!published || tags?.length > 0) && (
                 <div class="flex items-center flex-wrap gap-2 mt-2">

@@ -100,6 +100,19 @@ The filename becomes the article slug. For example, `my-article.mdx` is publishe
 
 Optional article fields are `updatedDate`, `heroImage`, and `archived`.
 
+### Translating an article
+
+Keep the original file and URL. Add a translation at `src/content/articles/<original-slug>/es.mdx` (or `en.mdx` for an English translation), using the usual frontmatter plus:
+
+```yaml
+lang: "es"
+translationOf: "<original-slug>"
+```
+
+Translate its title, description and body, and set `published: false` until ready. Supported languages are `en` and `es`. Relative asset imports need one additional `../` because translations live in a subdirectory. A published translation requires a published original.
+
+The translation gets `/articles/<original-slug>/es/`, its own `.md` export and OG images. Available versions appear in a language selector with reciprocal `hreflang` metadata. The article index shows one entry per group, preferring the original unless language filters select a translation. Search includes both versions; RSS and homepage announcements include only originals. Draft translations are visible only in development.
+
 ### Adding a tool
 
 Create a Markdown file in `src/content/tools/` with the following metadata:

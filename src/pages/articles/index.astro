@@ -4,18 +4,17 @@ import ArticleListItem from "@/components/ArticleListItem.astro";
 import { ArticleFilters } from "@/components/ArticleFilters";
 import PageHeader from "@/components/PageHeader.astro";
 import Layout from "@/layouts/Layout.astro";
+import { groupTranslations } from "@/lib/article-translations";
 import {
   ARTICLE_FILTER_QUERY_KEYS,
   getArticleFilterOptions,
-  getVisibleArticles,
 } from "@/lib/articles";
 
-const posts = getVisibleArticles(await getCollection("articles"), {
-  includeDrafts: import.meta.env.DEV,
-})
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const groups = groupTranslations(await getCollection("articles"), import.meta.env.DEV)
+  .sort((a, b) => b[0].data.date.valueOf() - a[0].data.date.valueOf());
+const posts = groups.flat();
 const { languages, tags } = getArticleFilterOptions(posts);
-const currentTotal = posts.filter((post) => !post.data.archived).length;
+const currentTotal = groups.filter(([post]) => !post.data.archived).length;
 
 const languageNames = new Intl.DisplayNames(["en"], { type: "language" });
 const formatLanguage = (language: string) =>
@@ -57,7 +56,7 @@ const formatLanguage = (language: string) =>
                 label: formatLanguage(language),
               }))}
               tags={tags}
-              total={posts.length}
+              total={groups.length}
               initialVisibleTotal={currentTotal}
             />
           </div>
@@ -83,7 +82,7 @@ const formatLanguage = (language: string) =>
           <p class="text-center text-2xl font-bold">Soon…</p>
         ) : (
           <ul class="mt-6 flex flex-col gap-4" data-article-list>
-            {posts.map((post) => <ArticleListItem post={post} />)}
+            {groups.flatMap(versions => versions.map((post, index) => <ArticleListItem post={post} versions={versions} original={versions[0]} hidden={index > 0 || !!versions[0].data.archived} />))}
           </ul>
         )
       }

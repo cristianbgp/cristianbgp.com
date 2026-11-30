@@ -21,6 +21,7 @@ interface Props {
   tags?: string[];
   structuredData?: Record<string, unknown>;
   noIndex?: boolean;
+  alternates?: {lang:string; href:string}[];
 }
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
@@ -37,6 +38,7 @@ const {
   tags = [],
   structuredData,
   noIndex = false,
+  alternates = [],
 } = Astro.props;
 
 const metadata = resolvePageMetadata({ title, description, ogType, noIndex });
@@ -66,6 +68,8 @@ const serializedStructuredData = structuredData
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />
+{alternates.length > 1 && alternates.map(({lang, href}) => <link rel="alternate" hreflang={lang} href={new URL(href, Astro.site)} />)}
+{alternates.length > 1 && <link rel="alternate" hreflang="x-default" href={new URL(alternates[0].href, Astro.site)} />}
 
 <!-- Primary Meta Tags -->
 <title>{metadata.documentTitle}</title>

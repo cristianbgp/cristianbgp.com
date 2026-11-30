@@ -1,0 +1,125 @@
+---
+title: "crew: tus servicios, un solo espacio"
+description: "Un espacio en la terminal que hice para ejecutar juntos mis servicios de desarrollo"
+date: "2026-11-14T12:00:00.000Z"
+published: true
+tags: ["crew", "developer tools", "terminal", "open source"]
+lang: "es"
+translationOf: "crew-your-services-one-workspace"
+---
+
+import FaviconLink from "@/components/FaviconLink";
+import crewDemoVideo from "../../../assets/crew/crew-demo-terminal.mp4?url";
+import crewDemoPoster from "../../../assets/crew/crew-demo-terminal-poster.webp";
+
+Hice <FaviconLink href="https://github.com/cristianbgp/crew" external>crew</FaviconLink> para levantar mis servicios locales juntos y tener sus terminales en un solo lugar.
+
+Antes levantaba todo uno por uno, normalmente en pestañas separadas. Me gustaba la <FaviconLink href="https://turborepo.dev/docs/crafting-your-repository/developing-applications#using-the-terminal-ui" external>interfaz de terminal de Turborepo</FaviconLink>: tener las tareas en ejecución juntas y poder cambiar entre sus salidas. Después empecé a usar <FaviconLink href="https://github.com/pvolok/mprocs" external>mprocs</FaviconLink> en mis proyectos personales.
+
+crew nació de esas ideas. Quería algo más adaptado a mi forma de trabajar, también para proyectos donde el frontend y el backend viven en repositorios distintos. Lo hice público por si le sirve a alguien más.
+
+<video
+  controls
+  muted
+  playsInline
+  preload="metadata"
+  width="1920"
+  height="1080"
+  poster={crewDemoPoster.src}
+  className="w-full rounded-xl"
+  aria-label="Demo de crew mostrando las terminales de los servicios y la navegación del espacio de trabajo"
+>
+  <source src={crewDemoVideo} type="video/mp4" />
+  Tu navegador no puede reproducir este video.
+</video>
+
+## Tus comandos, juntos
+
+Defines los servicios en un `crew.toml` con los comandos que ya usas:
+
+```toml
+name = "my-workspace"
+
+[services.web]
+repo = "product"
+cwd = "./apps/web"
+command = "bun run dev"
+
+[services.api]
+repo = "product"
+cwd = "./apps/api"
+command = "bun run dev"
+
+[services.worker]
+repo = "background"
+cwd = "../another-repository"
+command = "bun run dev"
+autostart = false
+```
+
+Luego ejecutas:
+
+```sh
+crew
+```
+
+Cada servicio tiene su propia terminal interactiva. Lo seleccionas desde la barra lateral para ver su salida, responder a una pregunta o reiniciarlo sin detener los demás.
+
+Las rutas se resuelven desde `crew.toml`, así que un espacio de trabajo puede incluir carpetas de un monorepo o repositorios vecinos. El campo `repo` solo agrupa los servicios visualmente. No hace operaciones de Git.
+
+En este ejemplo, el frontend y la API arrancan automáticamente. El worker espera hasta que lo inicies tú. Aquí uso comandos de Bun, pero puedes poner los que normalmente ejecutas para cada servicio.
+
+También puedes añadir y editar servicios desde la interfaz, buscar en su salida y configurar dependencias de inicio cuando un servicio necesita esperar a otro.
+
+## Cómo está hecho
+
+crew está escrito en TypeScript, con Bun, React y <FaviconLink href="https://github.com/anomalyco/opentui" external>OpenTUI</FaviconLink>.
+
+React describe la interfaz de terminal. OpenTUI proporciona el componente de terminal integrado, incluyendo entrada de texto, selección e historial de salida. Cada servicio corre en una pseudoterminal, o PTY, para que puedas interactuar con el proceso en lugar de solo leer sus logs.
+
+Ejecutar comandos de distintos repositorios requiere cuidar el entorno que recibe cada proceso. crew evita cargar los archivos dotenv de la carpeta del espacio de trabajo en su propio proceso. Cada servicio arranca en su directorio y deja que su framework cargue las variables como siempre. Las variables que ya exportaste en tu terminal se siguen heredando.
+
+Detener los procesos también requiere cuidado. Al salir de crew, se detienen los servicios y grupos de procesos que inició. No basta con observar el comando original, porque puede terminar y dejar procesos hijos ejecutándose. El cierre normal les da cinco segundos antes de forzar la salida de los grupos de procesos propios que sigan activos.
+
+Mientras trabajaba en la interfaz, también añadí una vista previa en el navegador. Ejecuta el CLI real dentro de una PTY y lo muestra con xterm.js, lo que facilitó revisar la interfaz y probar distintos tamaños. Eso es una herramienta de desarrollo; las terminales dentro de crew usan OpenTUI.
+
+## Pruébalo
+
+Puedes abrir una demo sin crear una configuración:
+
+```sh
+npx --package @cristianbgp/crew@latest crew demo
+```
+
+Si quieres seguir usándolo, instálalo globalmente y ejecútalo desde una carpeta con un `crew.toml`:
+
+```sh
+npm install -g @cristianbgp/crew@latest
+crew
+```
+
+O añádelo como dependencia de desarrollo para que la versión quede registrada en tu proyecto:
+
+```sh
+npm install --save-dev @cristianbgp/crew@latest
+```
+
+Añade un script a tu `package.json`:
+
+```json
+{
+  "scripts": {
+    "dev:all": "crew"
+  }
+}
+```
+
+Luego usa `npm run dev:all` para iniciar el espacio de trabajo.
+
+El lanzador de npm necesita Node.js 22 o superior. crew incluye su propio runtime, así que no necesitas instalar Bun salvo que los comandos de tus servicios lo usen.
+
+crew funciona en macOS y Linux con glibc, en ARM64 y x64. Está pensado para desarrollo local en primer plano, no para mantener servicios ejecutándose después de cerrar el espacio de trabajo.
+
+El <FaviconLink href="https://github.com/cristianbgp/crew" external>código y la documentación</FaviconLink> son públicos bajo la licencia MIT. También hay una <FaviconLink href="https://github.com/cristianbgp/agent-skills/tree/main/skills/crew" external>skill de crew</FaviconLink> opcional para ayudar a los asistentes de programación a configurarlo en tus proyectos.
+
+Si lo pruebas, cuéntame qué te funciona y qué cambiarías para tu forma de trabajar.
