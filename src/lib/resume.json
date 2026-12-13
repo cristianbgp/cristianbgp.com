@@ -54,7 +54,7 @@
     {
       "company": "Able",
       "position": "Software Engineer",
-      "summary": "- Develop a science fiction game that takes the user through a series of tasks oriented around solving mysteries. I worked with NextJS on this project.\n- Worked on an internal tool that aimed to build a stronger and a more engaged company that helps to bring remote teams closer only using Ruby on Rails at the start, then migrating to also use React.\n- Worked in supporting the development of mobile apps that aimed to provide better tools for mental wellness using React Native with Expo.\n- Lately, I’ve been working on a web project that aims to facilitate project development for wide organizations using React and Ruby on Rails with Typescript and GraphQL.\n- Regular speaker and organizer of tech events to share knowledge outside the company.",
+      "summary": "- Developed a science fiction game built around solving mysteries using Next.js.\n- Built an internal tool for remote team engagement, initially with Ruby on Rails and later adding React.\n- Supported the development of mental wellness mobile apps using React Native and Expo.\n- Worked on a project management application for large organizations using React, Ruby on Rails, TypeScript, and GraphQL.\n- Spoke at and organized tech events to share knowledge outside the company.",
       "website": "https://able.co",
       "startDate": "2019-09-02",
       "endDate": "2022-03-31"
@@ -62,7 +62,7 @@
     {
       "company": "Codeable",
       "position": "Student",
-      "summary": "A full time bootcamp where I get to become a Full Stack Developer by learning programming languages such as Ruby and Javascript, and by improving core skills like leadership, teamwork, assertive communication and doing effective presentations.",
+      "summary": "Completed a full-time bootcamp in full-stack development with Ruby and JavaScript, alongside training in teamwork, leadership, communication, and presentations.",
       "website": "https://codeable.pe",
       "startDate": "2019-02-25",
       "endDate": "2019-08-09"
@@ -71,7 +71,6 @@
       "company": "Independent",
       "position": "Game Developer",
       "summary": "I was part of the development for some games, such as Terggia, Castle Outlaws, and Sketch Fight.",
-      "website": "https://cristianbgp.com/games",
       "startDate": "2017-03-16",
       "endDate": "2018-12-31"
     }

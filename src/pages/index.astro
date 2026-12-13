@@ -57,6 +57,25 @@ const announcements = [
       />
     </div>
     <SocialLinks client:load />
+    <nav aria-label="Main navigation" class="pointer-events-auto">
+      <ul class="flex items-center gap-2 text-sm text-muted-foreground">
+        {[
+          { label: "Articles", href: "/articles/" },
+          { label: "Tools", href: "/tools/" },
+          { label: "Resume", href: "/resume/" },
+        ].map(({ label, href }, index) => (
+          <li class="flex items-center gap-2">
+            {index > 0 && <span aria-hidden="true">·</span>}
+            <a
+              href={href}
+              class="rounded-sm px-1 py-2 underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+            >
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
     <CommandKeyTrigger client:only />
   </div>
 </Layout>

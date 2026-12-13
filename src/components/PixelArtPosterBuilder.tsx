@@ -397,21 +397,18 @@ export default function PixelArtPosterBuilder() {
   return (
     <div className="min-h-screen p-4">
       <div className="mx-auto max-w-7xl">
-        <div className="mb-6">
-          <h2 className="mb-2 text-3xl font-bold text-neutral-900 text-balance dark:text-white">
-            Pixel Art Poster Builder
-          </h2>
-          <p className="text-neutral-600 dark:text-neutral-400">
+        <div className="mb-4">
+          <p className="text-sm text-neutral-600 dark:text-neutral-400">
             Import pixel art images and create crisp, pixelated compositions.
           </p>
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-4">
           <aside className="lg:col-span-1" aria-label="Poster controls">
-            <Card className="p-4">
-              <h2 className="mb-4 text-lg font-semibold">Tools</h2>
+            <Card className="gap-3 p-4">
+              <h2 className="text-lg font-semibold">Tools</h2>
 
-              <div className="mb-6">
+              <div>
                 <Button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
@@ -532,7 +529,7 @@ export default function PixelArtPosterBuilder() {
                 </div>
               ) : null}
 
-              <div className="mb-6">
+              <div>
                 <Button
                   type="button"
                   onClick={exportToPNG}

@@ -26,7 +26,7 @@ type Work = {
   company: string;
   position: string;
   summary: string;
-  website: string;
+  website?: string;
   startDate: string;
   endDate?: string;
 };
@@ -188,6 +188,9 @@ export const ResumeTimeline = memo(function ResumeTimeline({
 
         {work.map((job) => {
           const currentNodeIndex = nodeIndex++;
+          const lines = job.summary.split("\n").map(line => line.trim()).filter(Boolean);
+          const paragraphs = lines.filter(line => !line.startsWith("- "));
+          const highlights = lines.filter(line => line.startsWith("- ")).map(line => line.slice(2));
           return (
             <article
               className="relative break-inside-avoid"
@@ -201,14 +204,14 @@ export const ResumeTimeline = memo(function ResumeTimeline({
               />
               <div className="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline sm:gap-4">
                 <div className="text-base font-medium">
-                  <a
+                  {job.website ? <a
                     href={job.website}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="hover:underline"
                   >
                     {job.company}
-                  </a>{" "}
+                  </a> : <span>{job.company}</span>}{" "}
                   - {job.position}
                 </div>
                 <div className="shrink-0 text-sm text-muted-foreground">
@@ -220,8 +223,13 @@ export const ResumeTimeline = memo(function ResumeTimeline({
                   )}
                 </div>
               </div>
-              <div className="mt-2 whitespace-pre-line text-sm leading-relaxed">
-                {job.summary}
+              <div className="mt-3 space-y-3 text-sm leading-relaxed">
+                {paragraphs.map((line, index) => <p key={index}>{line}</p>)}
+                {highlights.length > 0 && (
+                  <ul className="list-disc space-y-2 pl-5 marker:text-muted-foreground">
+                    {highlights.map((line, index) => <li key={index}>{line}</li>)}
+                  </ul>
+                )}
               </div>
             </article>
           );
