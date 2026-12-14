@@ -3,6 +3,7 @@ id: "tynt"
 title: "tynt"
 description: "Create and play tiny TypeScript games in your browser, with four colors, six buttons, and a 160 × 144 screen"
 url: "https://tynt.dev"
+article: "make-your-first-game-with-tynt"
 date: "2026-09-14"
 ---
 

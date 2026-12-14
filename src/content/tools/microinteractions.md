@@ -3,6 +3,7 @@ id: "microinteractions"
 title: "Microinteractions"
 description: "A collection of interactive UI components and microinteractions for modern web experiences"
 url: "https://microinteractions.cristianbgp.com"
+article: "microinteracciones-que-importan"
 date: "2025-11-01"
 ---
 

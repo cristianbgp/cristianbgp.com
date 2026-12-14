@@ -26,6 +26,7 @@ const tools = defineCollection({
       title: z.string(),
       description: z.string(),
       url: z.string(),
+      article: z.string().optional(),
       date: z.coerce.date(),
     }),
 });

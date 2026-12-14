@@ -1,4 +1,6 @@
 ---
+import { person } from "@/lib/seo";
+import { SITE_DESCRIPTION, SITE_TITLE } from "@/consts";
 import Layout from "../layouts/Layout.astro";
 import { CommandKeyTrigger } from "@/components/AppCommand";
 import { ContentAnnouncementIndicator } from "@/components/ContentAnnouncementIndicator";
@@ -35,7 +37,14 @@ const announcements = [
 ];
 ---
 
-<Layout description="Software Engineer. Things I build, use, and write about.">
+<Layout description={SITE_DESCRIPTION} structuredData={{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: SITE_TITLE,
+  url: person.url,
+  description: SITE_DESCRIPTION,
+  author: person,
+}}>
   <div
     class="relative z-10 h-full gap-4 pointer-events-none w-full flex justify-center items-center flex-col min-h-svh"
   >

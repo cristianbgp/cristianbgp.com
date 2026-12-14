@@ -3,6 +3,7 @@ id: "numa-sounds"
 title: "numa: how it sounds"
 description: "Turn a thought into twelve seconds of music and explore a public gallery of moments heard differently"
 url: "https://numa.channel/how-it-sounds"
+article: "numa-from-youtube-to-a-gallery-of-thoughts"
 date: "2026-09-17"
 ---
 

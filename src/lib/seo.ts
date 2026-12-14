@@ -24,3 +24,16 @@ export function resolvePageMetadata({
     ...(noIndex ? { robots: "noindex, follow" } : {}),
   };
 }
+
+export const person = {
+  "@type": "Person",
+  "@id": "https://cristianbgp.com/#person",
+  name: SITE_TITLE,
+  jobTitle: "Software Engineer",
+  url: "https://cristianbgp.com/",
+  sameAs: [
+    "https://github.com/cristianbgp",
+    "https://www.linkedin.com/in/cristianbgp",
+    "https://x.com/cristianbgp",
+  ],
+};

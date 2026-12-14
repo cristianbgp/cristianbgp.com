@@ -6,6 +6,10 @@ import FormattedDate from "@/components/FormattedDate.astro";
 import { ExternalLinkIcon, HouseIcon } from "lucide-react";
 import { isExternalUrl } from "@/lib/navigation";
 
+const articles = new Map((await getCollection("articles"))
+  .filter(({ data }) => data.published && !data.archived)
+  .map(post => [post.id, post]));
+
 const tools = (await getCollection("tools")).sort(
   (a, b) =>
     b.data.date.valueOf() - a.data.date.valueOf() ||
@@ -28,6 +32,7 @@ const tools = (await getCollection("tools")).sort(
         ) : (
               <ul aria-label="Tools">
                 {tools.map((tool) => {
+                  const article = articles.get(tool.data.article ?? "");
                   const isExternal = isExternalUrl(tool.data.url);
                   const DestinationIcon = isExternal
                     ? ExternalLinkIcon
@@ -42,7 +47,7 @@ const tools = (await getCollection("tools")).sort(
                         href={tool.data.url}
                         target={isExternal ? "_blank" : undefined}
                         rel={isExternal ? "noopener noreferrer" : undefined}
-                        class="group grid min-h-28 grid-cols-[1fr_auto] gap-x-5 gap-y-3 rounded-md py-5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background sm:min-h-24 sm:grid-cols-[1fr_auto]"
+                        class="group grid grid-cols-[1fr_auto] gap-x-5 gap-y-3 rounded-md pt-5 pb-3 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
                       >
                         <div class="min-w-0">
                           <h2 class="text-xl font-bold tracking-tight">
@@ -60,10 +65,16 @@ const tools = (await getCollection("tools")).sort(
                           />
                           <span class="sr-only">{destination}</span>
                         </span>
-                        <div class="col-span-2 text-xs text-muted-foreground">
-                          <FormattedDate date={tool.data.date} locale="en" />
-                        </div>
                       </a>
+                      <div class="flex items-center gap-3 pb-5 text-xs text-muted-foreground">
+                          <FormattedDate date={tool.data.date} locale="en" />
+                          {article && (
+                            <a href={`/articles/${article.id}/`} aria-label={`Read article about ${tool.data.title}`}
+                              class="underline underline-offset-4 hover:text-foreground">
+                              Read article
+                            </a>
+                          )}
+                      </div>
                     </li>
                   );
                 })}

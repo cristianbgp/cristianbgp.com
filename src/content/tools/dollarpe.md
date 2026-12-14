@@ -3,6 +3,7 @@ id: "dollarpe"
 title: "dollarpe"
 description: "A convenient tool to check multiple dollar to Peruvian Sol exchange rates in one place"
 url: "https://dollarpe.cristianbgp.com"
+article: "dollarpe-el-proyecto-que-olvide-contar"
 date: "2025-01-01"
 ---
 

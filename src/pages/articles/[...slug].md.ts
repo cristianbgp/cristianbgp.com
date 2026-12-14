@@ -33,6 +33,9 @@ export const GET: APIRoute = ({ props, site, url }) => {
     },
   });
   return new Response(buildArticleMarkdown(article.data, body), {
-    headers: { "Content-Type": "text/markdown; charset=utf-8" },
+    headers: {
+      "Content-Type": "text/markdown; charset=utf-8",
+      Link: `<${articleUrl}/>; rel="canonical"`,
+    },
   });
 };

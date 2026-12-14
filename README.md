@@ -135,7 +135,7 @@ Append `.md` to an article path, for example `/articles/mi-stack-actual.md`, to 
 
 The export includes the title, description, publication date and language. MDX imports are removed, `FaviconLink` becomes a regular link, `FileTree` becomes a text code block, and imported images and videos use public asset URLs. Code examples are preserved. New custom MDX components need a conversion in `src/lib/article-markdown.ts`.
 
-The development endpoint returns `text/markdown; charset=utf-8`. `public/_headers` sets the same header on hosts supporting that file, such as Cloudflare Pages and Netlify. Other static hosts need an equivalent Content-Type rule for `/articles/*.md`.
+The development endpoint returns Markdown with a canonical Link header pointing to the HTML article. The build generates matching Content-Type and Link rules in `dist/_headers` for Cloudflare Pages and Netlify. Other static hosts need equivalent header rules.
 
 ## Resume
 

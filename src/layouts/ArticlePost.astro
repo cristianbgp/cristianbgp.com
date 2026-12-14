@@ -13,7 +13,7 @@ import ogImage from "@/assets/og-image.jpg";
 import { getPublishedOpenGraphImagePath } from "@/lib/open-graph";
 import { ARTICLE_LANGUAGE_NAMES } from "@/lib/article-translations";
 
-type Props = CollectionEntry<"articles">["data"] & {versions?: {lang:string; href:string; published:boolean}[]};
+type Props = CollectionEntry<"articles">["data"] & {related: {href:string; title:string; lang:string}[]; versions?: {lang:string; href:string; published:boolean}[]};
 
 const {
   title,
@@ -26,6 +26,7 @@ const {
   lang,
   archived,
   versions = [],
+  related,
 } = Astro.props;
 
 const articleUrl = new URL(Astro.url.pathname, Astro.site).toString();
@@ -49,7 +50,17 @@ const structuredData = buildArticleStructuredData({
   publishedTime={date}
   modifiedTime={updatedDate}
   tags={tags}
-  structuredData={structuredData}
+  structuredData={{
+    "@context": "https://schema.org",
+    "@graph": [structuredData, {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { name: lang === "es" ? "Inicio" : "Home", item: new URL("/", articleUrl).href },
+        { name: lang === "es" ? "Artículos" : "Articles", item: new URL("/articles/", articleUrl).href },
+        { name: title, item: articleUrl },
+      ].map((entry, index) => ({ "@type": "ListItem", position: index + 1, ...entry })),
+    }],
+  }}
   alternates={versions.filter(version => version.published)}
   noIndex={!published}
 >
@@ -135,6 +146,16 @@ const structuredData = buildArticleStructuredData({
             lang={lang}
           />
           <nav aria-label={lang === "es" ? "Seguir leyendo" : "Keep reading"} class="not-prose mt-8 text-sm text-muted-foreground">
+            {related.length > 0 && (
+              <div class="mb-8 border-t pt-6">
+                <h2 class="mb-3 font-medium">{lang === "es" ? "Artículos relacionados" : "Related articles"}</h2>
+                <ul class="space-y-2">
+                  {related.map(post => (
+                    <li><a href={post.href} lang={post.lang} class="text-foreground underline-offset-4 hover:underline">{post.title}</a></li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <a href="/articles/" class="rounded-sm underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-4"><span aria-hidden="true">← </span>{lang === "es" ? "Volver a artículos" : "Back to articles"}</a>
           </nav>
         </div>

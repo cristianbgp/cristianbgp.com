@@ -13,6 +13,7 @@ export async function GET(context) {
 		site: context.site,
 		items: articles.map((article) => ({
 			...article.data,
+			pubDate: article.data.date,
 			link: `/articles/${article.id}/`,
 		})),
 	});

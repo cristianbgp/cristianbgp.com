@@ -1,4 +1,5 @@
 ---
+import { person } from "@/lib/seo";
 import Layout from "../layouts/Layout.astro";
 import PageHeader from "@/components/PageHeader.astro";
 import ResumeViewer from "@/components/ResumeViewer.astro";
@@ -6,6 +7,12 @@ import ResumeViewer from "@/components/ResumeViewer.astro";
 
 <Layout
   title="Resume"
+  structuredData={{
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    url: new URL(Astro.url.pathname, Astro.site).href,
+    mainEntity: person,
+  }}
   description="Experience, skills, and background of software engineer Cristian Granda."
 >
   <div

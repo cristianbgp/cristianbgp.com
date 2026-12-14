@@ -3,6 +3,7 @@ id: "crew"
 title: "crew"
 description: "Run local development services together, with interactive terminals and individual process controls"
 url: "https://github.com/cristianbgp/crew"
+article: "crew-your-services-one-workspace"
 date: "2026-11-14"
 ---
 

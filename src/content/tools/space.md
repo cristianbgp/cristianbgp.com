@@ -3,6 +3,7 @@ id: "space"
 title: "Space"
 description: "A minimalist desktop environment built inside your browser with draggable windows, notes, and AI chat"
 url: "https://space.cristianbgp.com"
+article: "space-building-in-public"
 date: "2026-01-28"
 ---
 

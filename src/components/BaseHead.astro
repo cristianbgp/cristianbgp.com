@@ -42,6 +42,7 @@ const {
 } = Astro.props;
 
 const metadata = resolvePageMetadata({ title, description, ogType, noIndex });
+if (Astro.url.pathname === "/") metadata.documentTitle = `${SITE_TITLE} | Software Engineer`;
 const socialImage = image
   ? new URL(image.src, Astro.url)
   : noIndex
